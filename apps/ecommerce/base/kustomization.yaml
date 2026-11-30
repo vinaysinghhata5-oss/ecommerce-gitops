@@ -10,3 +10,4 @@ resources:
   - redis.yaml
   - ingress.yaml
   - networkpolicy.yaml
+  - smoke-test.yaml
