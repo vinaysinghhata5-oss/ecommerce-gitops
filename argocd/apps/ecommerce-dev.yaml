@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ecommerce-dev
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io # delete ALB/EBS when the app is deleted
+spec:
+  project: ecommerce
+  source:
+    repoURL: https://github.com/vinaysinghhata5-oss/ecommerce-gitops.git
+    targetRevision: main
+    path: apps/ecommerce/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ecommerce-dev
+  syncPolicy:
+    automated: # dev: deploy every commit, revert manual drift
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

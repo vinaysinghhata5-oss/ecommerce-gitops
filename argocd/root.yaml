@@ -1,0 +1,23 @@
+# App of apps: the only thing applied by hand (once). Argo CD then manages the
+# project and every Application under argocd/, so adding an app = adding a file.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/vinaysinghhata5-oss/ecommerce-gitops.git
+    targetRevision: main
+    path: argocd
+    directory:
+      recurse: true
+      exclude: root.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: false # never auto-delete an Application (it would delete the app's resources)
+      selfHeal: true

@@ -1,0 +1,44 @@
+# Every change to desired state is validated before Argo CD can see it on main.
+name: validate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Render every overlay
+        run: |
+          mkdir -p rendered
+          for dir in apps/*/overlays/*/; do
+            name=$(echo "$dir" | tr '/' '_' | sed 's/_$//')
+            kubectl kustomize "$dir" > "rendered/$name.yaml"
+            echo "rendered $dir"
+          done
+
+      - name: kubeconform (schemas, incl. Argo CD CRDs)
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz | tar xz
+          ./kubeconform -strict -summary \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            rendered/*.yaml argocd/
+
+      - name: Policy - images must be pinned to immutable tags
+        run: |
+          bad=$(grep -hE '^\s*-?\s*image:' rendered/*.yaml | grep -vE '@sha256:|:sha-[0-9a-f]{7,}$' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Deployments must use sha-<commit> tags or digests, never mutable tags:"
+            echo "$bad"; exit 1
+          fi
+          echo "All images pinned."

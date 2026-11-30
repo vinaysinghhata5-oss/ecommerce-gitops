@@ -1,0 +1,20 @@
+# Prod: no auto-sync. Changes arrive by reviewed PR, then a human syncs.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ecommerce-prod
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: ecommerce
+  source:
+    repoURL: https://github.com/vinaysinghhata5-oss/ecommerce-gitops.git
+    targetRevision: main
+    path: apps/ecommerce/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ecommerce-prod
+  syncPolicy:
+    syncOptions:
+      - PruneLast=true
