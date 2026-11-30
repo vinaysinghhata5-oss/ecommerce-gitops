@@ -10,3 +10,5 @@ resources:
   - redis.yaml
   - ingress.yaml
   - networkpolicy.yaml
+  - monitoring.yaml
+  - dashboard.yaml
