@@ -1,0 +1,34 @@
+# No ingress at all: Slack Socket Mode means the pod dials out; nothing listens.
+# Egress only to what the read-only tools need.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cloudops
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cloudops
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - to: # DNS
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    - to: # Prometheus (alerts, PromQL)
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: prometheus }
+      ports:
+        - { protocol: TCP, port: 9090 }
+    - to: # EKS Pod Identity agent (short-lived AWS credentials)
+        - ipBlock: { cidr: 169.254.170.23/32 }
+      ports:
+        - { protocol: TCP, port: 80 }
+    - ports: # HTTPS: Kubernetes API, Slack, GitHub API, Claude API, AWS APIs
+        - { protocol: TCP, port: 443 }

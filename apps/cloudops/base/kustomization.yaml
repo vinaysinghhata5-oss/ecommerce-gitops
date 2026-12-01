@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# The namespace, the agent's read-only ClusterRole/Binding, its IAM role (Pod
+# Identity) and the cloudops-secrets Secret are owned by Terraform in
+# eks-production-platform: permissions are a platform decision, not an app one.
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: cloudops
+    includeSelectors: false
+resources:
+  - serviceaccount.yaml
+  - deployment.yaml
+  - networkpolicy.yaml
