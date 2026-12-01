@@ -17,5 +17,5 @@ configMapGenerator:
       - ALLOWED_SLACK_CHANNELS=
 images:
   - name: cloudops
-    newName: docker.io/vinay9838/cloudops
-    newTag: sha-f832593 # first cloudops build; cloudops CI bumps this on every merge to main
+    newName: ghcr.io/vinaysinghhata5-oss/cloudops
+    newTag: sha-3837bf7 # first cloudops build; cloudops CI bumps this on every merge to main
