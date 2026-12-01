@@ -13,7 +13,7 @@ configMapGenerator:
       - CLOUDOPS_MAX_TURNS=15
       - CLOUDOPS_RATE_PER_HOUR=20
       # Only these Slack member IDs may ask (empty = refuse everyone). Personal use: just the owner.
-      - ALLOWED_SLACK_USERS=
+      - ALLOWED_SLACK_USERS=U0CN28FALKW # ujvalo (owner)
       - ALLOWED_SLACK_CHANNELS=
 images:
   - name: cloudops
