@@ -11,3 +11,5 @@ resources:
   - ingress.yaml
   - networkpolicy.yaml
   - smoke-test.yaml
+  - monitoring.yaml
+  - dashboard.yaml
