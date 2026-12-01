@@ -21,7 +21,9 @@ spec:
     - name: cloudops
       rules:
         - alert: CloudopsDown
-          expr: (up{job="cloudops", namespace="cloudops"} == 0) or absent(up{job="cloudops", namespace="cloudops"})
+          # max(): "no replica is up". Per-target up==0 also matched the old pod's
+          # last sample for ~5 min after every rollout (false positive).
+          expr: (max(up{job="cloudops", namespace="cloudops"}) == 0) or absent(up{job="cloudops", namespace="cloudops"})
           for: 5m
           labels: { severity: critical }
           annotations:
