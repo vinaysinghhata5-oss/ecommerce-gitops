@@ -11,3 +11,6 @@ resources:
   - serviceaccount.yaml
   - deployment.yaml
   - networkpolicy.yaml
+  - service.yaml
+  - monitoring.yaml
+  - dashboard.yaml

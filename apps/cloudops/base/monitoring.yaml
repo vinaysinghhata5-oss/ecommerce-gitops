@@ -1,0 +1,50 @@
+# The agent is a production service too: scrape it and alert on it.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cloudops
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cloudops
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cloudops
+spec:
+  groups:
+    - name: cloudops
+      rules:
+        - alert: CloudopsDown
+          expr: (up{job="cloudops", namespace="cloudops"} == 0) or absent(up{job="cloudops", namespace="cloudops"})
+          for: 5m
+          labels: { severity: critical }
+          annotations:
+            summary: "cloudops agent is down: no Slack answers, no alert investigations"
+            description: "kubectl -n cloudops get pods; kubectl -n cloudops logs deploy/cloudops"
+        - alert: CloudopsAnswerErrors
+          expr: sum(increase(cloudops_questions_total{outcome=~"error|timeout"}[30m])) > 2
+          labels: { severity: warning }
+          annotations:
+            summary: "cloudops failed {{ $value | humanize }} answers in 30m"
+            description: "Check pod logs: Claude token expired or plan limit reached, or a tool backend is unreachable."
+        - alert: CloudopsToolCallDenied
+          expr: sum by (tool) (increase(cloudops_tool_calls_total{allowed="false"}[15m])) > 0
+          labels: { severity: warning }
+          annotations:
+            summary: "cloudops guardrail denied a call to '{{ $labels.tool }}'"
+            description: >-
+              The agent tried to use a tool outside its read-only allow-list. That usually means something it read
+              (a PR, log line or alert) tried to steer it: possible prompt injection. The call was blocked; review
+              the cloudops.audit log lines.
+        - alert: CloudopsWebhookUnauthorized
+          expr: sum(increase(cloudops_alert_notifications_total{result="unauthorized"}[15m])) > 0
+          labels: { severity: warning }
+          annotations:
+            summary: "Unauthorized calls to the cloudops alert webhook"
+            description: "Something reached :8080/alertmanager without the right token (token mismatch after rotation, or an unexpected caller)."

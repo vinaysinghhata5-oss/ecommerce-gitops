@@ -1,0 +1,16 @@
+# ClusterIP only: /metrics (Prometheus) and /alertmanager (webhook). The
+# NetworkPolicy admits only the monitoring namespace; nothing is public.
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloudops
+  labels:
+    app.kubernetes.io/name: cloudops
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: cloudops
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
