@@ -1,0 +1,21 @@
+# Platform tooling (the cloudops agent). Least privilege: one repo, one
+# namespace, and NO cluster-scoped objects. The agent's ClusterRole, Namespace
+# and Secret come from Terraform, so a GitOps commit can't widen its access.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform-tools
+  namespace: argocd
+spec:
+  description: Platform tooling (cloudops read-only SRE agent)
+  sourceRepos:
+    - https://github.com/vinaysinghhata5-oss/ecommerce-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: cloudops
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - { group: "", kind: ServiceAccount }
+    - { group: "", kind: ConfigMap }
+    - { group: apps, kind: Deployment }
+    - { group: networking.k8s.io, kind: NetworkPolicy }

@@ -1,3 +1,4 @@
 # Changes to what runs in production need the platform owner's eyes.
 /apps/ecommerce/overlays/prod/ @vinaysinghhata5-oss
 /argocd/                       @vinaysinghhata5-oss
+/apps/cloudops/                @vinaysinghhata5-oss

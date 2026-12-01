@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cloudops
+resources:
+  - ../../base
+configMapGenerator:
+  - name: cloudops-config
+    literals:
+      - CLUSTER_NAME=eksprod-dev
+      - AWS_REGION=us-east-1
+      - CLOUDOPS_MODEL=claude-opus-5-5
+      - CLOUDOPS_EFFORT=medium
+      - CLOUDOPS_MAX_TURNS=15
+      - CLOUDOPS_RATE_PER_HOUR=20
+      # Only these Slack member IDs may ask (empty = refuse everyone). Personal use: just the owner.
+      - ALLOWED_SLACK_USERS=U0CN28FALKW # ujvalo (owner)
+      - ALLOWED_SLACK_CHANNELS=
+images:
+  - name: cloudops
+    newName: ghcr.io/vinaysinghhata5-oss/cloudops
+    newTag: sha-3837bf7 # first cloudops build; cloudops CI bumps this on every merge to main
