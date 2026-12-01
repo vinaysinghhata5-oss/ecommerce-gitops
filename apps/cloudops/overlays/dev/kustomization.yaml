@@ -24,4 +24,4 @@ configMapGenerator:
 images:
 - name: cloudops
   newName: ghcr.io/vinaysinghhata5-oss/cloudops
-  newTag: sha-86d8d37
+  newTag: sha-e76afb7
