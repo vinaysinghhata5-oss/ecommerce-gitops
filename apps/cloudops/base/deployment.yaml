@@ -28,9 +28,19 @@ spec:
       containers:
         - name: cloudops
           image: cloudops # set by kustomize images in the overlay
+          ports:
+            - { name: http, containerPort: 8080 } # /healthz, /metrics, /alertmanager
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            failureThreshold: 3
           envFrom:
             - configMapRef: { name: cloudops-config }
-            - secretRef: { name: cloudops-secrets } # CLAUDE_CODE_OAUTH_TOKEN, SLACK_BOT_TOKEN, SLACK_APP_TOKEN
+            - secretRef: { name: cloudops-secrets } # CLAUDE_CODE_OAUTH_TOKEN, SLACK_*_TOKEN, ALERT_WEBHOOK_TOKEN
           resources:
             requests: { cpu: 100m, memory: 384Mi }
             limits: { memory: 1Gi }

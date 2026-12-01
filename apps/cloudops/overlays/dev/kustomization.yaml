@@ -1,9 +1,12 @@
+# cloudops CI rewrites this file with `kustomize edit set image`, so keep it in
+# kustomize's own formatting and keep notes here rather than inline:
+#   ALLOWED_SLACK_USERS  only these Slack member IDs may ask (empty = refuse everyone; personal use = owner only)
+#   ALERT_*              alert auto-investigation: post to #infra, max 4/hour, same alert set once per 4h
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: cloudops
 resources:
 - ../../base
-      # Only these Slack member IDs may ask (empty = refuse everyone). Personal use: just the owner.
 configMapGenerator:
 - literals:
   - CLUSTER_NAME=eksprod-dev
@@ -14,6 +17,9 @@ configMapGenerator:
   - CLOUDOPS_RATE_PER_HOUR=20
   - ALLOWED_SLACK_USERS=U0CN28FALKW
   - ALLOWED_SLACK_CHANNELS=
+  - ALERT_CHANNEL=infra
+  - ALERT_MAX_PER_HOUR=4
+  - ALERT_DEDUPE_SECONDS=14400
   name: cloudops-config
 images:
 - name: cloudops

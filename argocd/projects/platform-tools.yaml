@@ -19,3 +19,6 @@ spec:
     - { group: "", kind: ConfigMap }
     - { group: apps, kind: Deployment }
     - { group: networking.k8s.io, kind: NetworkPolicy }
+    - { group: "", kind: Service }
+    - { group: monitoring.coreos.com, kind: ServiceMonitor }
+    - { group: monitoring.coreos.com, kind: PrometheusRule }

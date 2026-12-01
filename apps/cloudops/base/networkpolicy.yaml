@@ -1,4 +1,5 @@
-# No ingress at all: Slack Socket Mode means the pod dials out; nothing listens.
+# Ingress: only Prometheus (scrape /metrics) and Alertmanager (alert webhook),
+# both in the monitoring namespace, on :8080. Slack is outbound (Socket Mode).
 # Egress only to what the read-only tools need.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -9,7 +10,15 @@ spec:
     matchLabels:
       app.kubernetes.io/name: cloudops
   policyTypes: [Ingress, Egress]
-  ingress: []
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring }
+          podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [prometheus, alertmanager] }
+      ports:
+        - { protocol: TCP, port: 8080 }
   egress:
     - to: # DNS
         - namespaceSelector:
